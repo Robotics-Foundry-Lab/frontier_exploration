@@ -1,3 +1,18 @@
+# Frontier Exploration
+
+Drives the robot to the unexplored borders of the map with `explore_lite`
+([m-explore-ros2](https://github.com/robo-friends/m-explore-ros2)). It needs SLAM and Nav2 from `navigation`.
+
+| Path | Content |
+| --- | --- |
+| `src/ros2.repos` | Which version of m-explore-ros2 is used |
+| `patches/` | Our changes to it: the goal is a point of the border instead of its center, which can be the robot itself. `setup.sh` applies them |
+| `config/explore.yaml` | Parameters |
+
+After an update, in the container: `./setup.sh && ./build.sh`, then start the feature again.
+
+The rest of this file is from the template of the workspace.
+
 # VSCode ROS2 Workspace Template
 
 This template will get you set up using ROS2 with VSCode as your IDE.

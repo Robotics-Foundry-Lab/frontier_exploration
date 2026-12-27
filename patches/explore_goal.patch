@@ -1,0 +1,44 @@
+Two changes to explore_lite, applied by setup.sh.
+1. The goal is a point of the frontier, not its centroid: the one next to the centroid that is at least 1 m away from
+the robot, if there is any. In a big open room the frontier is a ring around the robot, joined by the edges of the
+sector that the antenna hides from the lidar. Its centroid is the robot, reached at once and chosen again forever.
+2. The timer for new goals uses the clock of the node, so that it also works with simulated time.
+diff --git a/explore/src/explore.cpp b/explore/src/explore.cpp
+index 3b9780b..3ecfe93 100644
+--- a/explore/src/explore.cpp
++++ b/explore/src/explore.cpp
+@@ -131,8 +131,8 @@ Explore::Explore()
+     }
+   }
+ 
+-  exploring_timer_ = this->create_wall_timer(
+-      std::chrono::milliseconds((uint16_t)(1000.0 / planner_frequency_)),
++  exploring_timer_ = rclcpp::create_timer(  // with use_sim_time: simulated time
++      this, this->get_clock(), rclcpp::Duration::from_seconds(1.0 / planner_frequency_),
+       [this]() { makePlan(); });
+   // Start exploration right away
+   auto status_msg = explore_lite_msgs::msg::ExploreStatus();
+diff --git a/explore/src/frontier_search.cpp b/explore/src/frontier_search.cpp
+index 6085fd8..ad7f63a 100644
+--- a/explore/src/frontier_search.cpp
++++ b/explore/src/frontier_search.cpp
+@@ -167,6 +167,19 @@ Frontier FrontierSearch::buildNewFrontier(unsigned int initial_cell,
+   // average out frontier centroid
+   output.centroid.x /= output.size;
+   output.centroid.y /= output.size;
++  const auto center = output.centroid;
++  double best = std::numeric_limits<double>::infinity();
++  for (const auto& p : output.points) {
++    double d = std::hypot(p.x - center.x, p.y - center.y);
++    if (std::hypot(p.x - reference_x, p.y - reference_y) < 1.0) {
++      d += 1e6;  // only if there is nothing else
++    }
++    if (d < best) {
++      best = d;
++      output.centroid.x = p.x;
++      output.centroid.y = p.y;
++    }
++  }
+   return output;
+ }
+ 

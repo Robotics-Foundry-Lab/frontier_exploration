@@ -8,4 +8,4 @@ repositories:
    m-explore-ros2:
       type: git
       url: https://github.com/robo-friends/m-explore-ros2.git
-    
+      version: 28efc325a1c8e2b43463656a99fe7b88af0efafe      # patches/explore_goal.patch is made for this one
